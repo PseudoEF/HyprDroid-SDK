@@ -21,6 +21,24 @@ runs for each request, then Core delivers one event. Event kinds are onClick, on
 onSubmit, onTimer and onResume. Switch provides a boolean event.value. TextInput
 onChange/onSubmit provide a string. onResume uses an empty ID.
 
+TextInput keeps its text while the user types. From HyprDroid 1.0.0-alpha.2 Core sends
+onChange once typing pauses and onSubmit with the full text on Done, so a value confirmed
+quickly may arrive only through onSubmit: handle both when the text should be kept.
+After onSubmit the field shows the value the module renders next.
+
+## Sandbox
+
+The v2 sandbox exposes only ui, hypr.ui, state, system and timer. There is no Lua standard
+library: no string, table, math, utf8, os, pairs, ipairs, tostring or tonumber. Use the
+language core: numeric for loops, `#`, `..` (numbers concatenate as text), comparison,
+arithmetic and bitwise operators. Numbers stored with state.set come back as floats
+(3 becomes 3.0); `(n // 1) | 0` restores an integer before concatenation. ISO dates and
+HH:MM:SS times compare correctly as strings, so they can be parsed by binary search over
+formatted candidates; see pomodoro-tile in HyprDroid-Packages.
+
+Declare each timer once per run: the entrypoint and the delivered event both execute, so a
+render function that calls timer.every needs a guard.
+
 ## UI components
 
 | Type | Required fields beyond type |
