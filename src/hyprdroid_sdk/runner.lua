@@ -50,7 +50,8 @@ else
             state[key] = value
         end,
     }
-    local grants = {["device.time"]="system.time", ["battery.level"]="system.battery", ["battery.charging"]="system.battery"}
+    local grants = {["device.time"]="system.time", ["battery.level"]="system.battery", ["battery.charging"]="system.battery",
+        ["device.info"]="system.device"}
     environment.system = {get = function(key)
         assert(grants[key], "unknown system field")
         if cfg.permissions[grants[key]] then return cfg.system[key] end

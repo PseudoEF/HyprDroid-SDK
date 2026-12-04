@@ -164,7 +164,7 @@ def execute(manifest, source, system, previous=None, event=None):
     if event:
         validate_event(event, previous, api)
     state = previous["state"] if previous else ({} if api == 2 else "")
-    system = {key: system[key] for key in ("device.time", "battery.level", "battery.charging") if key in system}
+    system = {key: system[key] for key in ("device.time", "battery.level", "battery.charging", "device.info") if key in system}
     level = system.get("battery.level")
     if level is not None and (type(level) is not int or not 0 <= level <= 100):
         raise ValueError("Synthetic battery level must be an integer from 0 to 100")
@@ -175,6 +175,12 @@ def execute(manifest, source, system, previous=None, event=None):
     if clock is not None and (not isinstance(clock, dict) or set(clock) != {"date", "time12", "time24"}
                               or not all(string_ok(item, 32) for item in clock.values())):
         raise ValueError("Synthetic time requires date, time12 and time24 strings")
+    device = system.get("device.info")
+    if device is not None and (not isinstance(device, dict) or set(device) != {"model", "android", "sdk", "uptime"}
+                               or not string_ok(device["model"], 64) or not string_ok(device["android"], 16)
+                               or type(device["sdk"]) is not int or not 0 <= device["sdk"] <= 999
+                               or type(device["uptime"]) is not int or not 0 <= device["uptime"] <= 3153600000):
+        raise ValueError("Synthetic device info requires model, android, sdk and uptime")
     cfg = dict(api=api, permissions=grants, state=state, system=system, source=source.decode(), event=event)
     frame = json.loads(run_lua([str(Path(__file__).with_name("runner.lua"))], ("return " + literal(cfg)).encode()))
     validate_tree(frame["ui"], api)

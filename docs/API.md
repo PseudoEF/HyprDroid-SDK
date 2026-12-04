@@ -70,6 +70,7 @@ The SDK deterministically supplies explicit timer events from a test vector.
 ## Capabilities and system data
 
 v2 requires ui.tile. state.local enables local state; system.time grants device.time
-with date, time12 and time24; system.battery grants battery.level and battery.charging.
+with date, time12 and time24; system.battery grants battery.level and battery.charging; system.device (HyprDroid 1.0.0-alpha.2+)
+grants device.info, a table with model (text), android (release text), sdk and uptime (seconds).
 Unknown system fields fail. Known unavailable or ungranted fields return nil.
 The SDK uses only synthetic caller-supplied data.
