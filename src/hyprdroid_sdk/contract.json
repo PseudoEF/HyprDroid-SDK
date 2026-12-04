@@ -12,7 +12,8 @@
       "ui.tile",
       "system.battery",
       "system.time",
-      "state.local"
+      "state.local",
+      "system.device"
     ]
   },
   "ui_v1": [
