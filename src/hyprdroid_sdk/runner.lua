@@ -1,3 +1,4 @@
+local mediaAction = nil
 -- The executable has standard libraries. The module environment only has these explicit capabilities.
 local cfg = assert(load(io.read("*a"), "@request", "t", {}))()
 local original_string_metatable = debug.getmetatable("")
@@ -51,10 +52,16 @@ else
         end,
     }
     local grants = {["device.time"]="system.time", ["battery.level"]="system.battery", ["battery.charging"]="system.battery",
-        ["device.info"]="system.device", ["ui.language"]="ui.tile", ["weather.now"]="system.weather"}
+        ["device.info"]="system.device", ["ui.language"]="ui.tile", ["weather.now"]="system.weather",
+        ["media.now"]="system.media"}
     environment.system = {get = function(key)
         assert(grants[key], "unknown system field")
         if cfg.permissions[grants[key]] then return cfg.system[key] end
+    end}
+    environment.media = {control = function(action)
+        assert(cfg.permissions["system.media"], "media denied")
+        assert(action == "play" or action == "pause" or action == "next" or action == "previous", "invalid media action")
+        mediaAction = action
     end}
     environment.timer = {every = function(id, ms)
         text(id, 32)
@@ -131,5 +138,5 @@ local function json(value, depth, array)
         active[value] = nil
     else error("unsupported result value") end
 end
-json({ui = tree, state = state, timers = timers}, 1)
+json({ui = tree, state = state, timers = timers, media = mediaAction or ""}, 1)
 io.write(table.concat(output))

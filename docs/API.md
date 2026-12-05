@@ -77,5 +77,9 @@ language as a primary subtag such as en or ru; use it to pick the module's strin
 system.weather (HyprDroid 1.0.0-alpha.4+) grants weather.now: place, temp (°C), code (WMO) and
 updated (HH:MM) for the place the user chose in HyprDroid Settings. HyprDroid fetches it from
 Open-Meteo; modules never reach the network.
+system.media (HyprDroid 1.0.0-alpha.5+) grants media.now (title, artist, playing) for the active media
+session when the user enabled notification access for HyprDroid, and media.control(action) with
+play, pause, next or previous; Core performs the action after the run. A test step can expect
+media (the requested action, or an empty string).
 Unknown system fields fail. Known unavailable or ungranted fields return nil.
 The SDK uses only synthetic caller-supplied data.

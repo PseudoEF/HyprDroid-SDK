@@ -164,7 +164,7 @@ def execute(manifest, source, system, previous=None, event=None):
     if event:
         validate_event(event, previous, api)
     state = previous["state"] if previous else ({} if api == 2 else "")
-    system = {key: system[key] for key in ("device.time", "battery.level", "battery.charging", "device.info", "ui.language", "weather.now") if key in system}
+    system = {key: system[key] for key in ("device.time", "battery.level", "battery.charging", "device.info", "ui.language", "weather.now", "media.now") if key in system}
     level = system.get("battery.level")
     if level is not None and (type(level) is not int or not 0 <= level <= 100):
         raise ValueError("Synthetic battery level must be an integer from 0 to 100")
@@ -192,6 +192,11 @@ def execute(manifest, source, system, previous=None, event=None):
                                 or type(weather["temp"]) not in (int, float) or not -100 <= weather["temp"] <= 100
                                 or type(weather["code"]) is not int or not 0 <= weather["code"] <= 99):
         raise ValueError("Synthetic weather.now requires place, temp, code and updated")
+    media = system.get("media.now")
+    if media is not None and (not isinstance(media, dict) or set(media) != {"title", "artist", "playing"}
+                              or not string_ok(media["title"], 128) or not media["title"]
+                              or not string_ok(media["artist"], 128) or type(media["playing"]) is not bool):
+        raise ValueError("Synthetic media.now requires title, artist and playing")
     cfg = dict(api=api, permissions=grants, state=state, system=system, source=source.decode(), event=event)
     frame = json.loads(run_lua([str(Path(__file__).with_name("runner.lua"))], ("return " + literal(cfg)).encode()))
     validate_tree(frame["ui"], api)
