@@ -13,7 +13,8 @@
       "system.battery",
       "system.time",
       "state.local",
-      "system.device"
+      "system.device",
+      "system.weather"
     ]
   },
   "ui_v1": [
