@@ -70,9 +70,12 @@ The SDK deterministically supplies explicit timer events from a test vector.
 ## Capabilities and system data
 
 v2 requires ui.tile. state.local enables local state; system.time grants device.time
-with date, time12 and time24; system.battery grants battery.level and battery.charging; system.device (HyprDroid 1.0.0-alpha.2+)
+with date, time12 and time24, plus utcOffset (minutes, HyprDroid 1.0.0-alpha.4+); system.battery grants battery.level and battery.charging; system.device (HyprDroid 1.0.0-alpha.2+)
 grants device.info, a table with model (text), android (release text), sdk and uptime (seconds).
 ui.language (HyprDroid 1.0.0-alpha.3+, part of ui.tile, no extra permission) is the interface
 language as a primary subtag such as en or ru; use it to pick the module's strings.
+system.weather (HyprDroid 1.0.0-alpha.4+) grants weather.now: place, temp (°C), code (WMO) and
+updated (HH:MM) for the place the user chose in HyprDroid Settings. HyprDroid fetches it from
+Open-Meteo; modules never reach the network.
 Unknown system fields fail. Known unavailable or ungranted fields return nil.
 The SDK uses only synthetic caller-supplied data.

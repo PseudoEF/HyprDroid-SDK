@@ -164,7 +164,7 @@ def execute(manifest, source, system, previous=None, event=None):
     if event:
         validate_event(event, previous, api)
     state = previous["state"] if previous else ({} if api == 2 else "")
-    system = {key: system[key] for key in ("device.time", "battery.level", "battery.charging", "device.info", "ui.language") if key in system}
+    system = {key: system[key] for key in ("device.time", "battery.level", "battery.charging", "device.info", "ui.language", "weather.now") if key in system}
     level = system.get("battery.level")
     if level is not None and (type(level) is not int or not 0 <= level <= 100):
         raise ValueError("Synthetic battery level must be an integer from 0 to 100")
@@ -172,9 +172,11 @@ def execute(manifest, source, system, previous=None, event=None):
     if charging is not None and type(charging) is not bool:
         raise ValueError("Synthetic charging status must be boolean")
     clock = system.get("device.time")
-    if clock is not None and (not isinstance(clock, dict) or set(clock) != {"date", "time12", "time24"}
-                              or not all(string_ok(item, 32) for item in clock.values())):
-        raise ValueError("Synthetic time requires date, time12 and time24 strings")
+    if clock is not None and (not isinstance(clock, dict) or set(clock) - {"utcOffset"} != {"date", "time12", "time24"}
+                              or not all(string_ok(clock[key], 32) for key in ("date", "time12", "time24"))
+                              or "utcOffset" in clock and (type(clock["utcOffset"]) is not int
+                                                           or not -1080 <= clock["utcOffset"] <= 1080)):
+        raise ValueError("Synthetic time requires date, time12 and time24 strings and an optional utcOffset in minutes")
     device = system.get("device.info")
     if device is not None and (not isinstance(device, dict) or set(device) != {"model", "android", "sdk", "uptime"}
                                or not string_ok(device["model"], 64) or not string_ok(device["android"], 16)
@@ -184,6 +186,12 @@ def execute(manifest, source, system, previous=None, event=None):
     language = system.get("ui.language")
     if language is not None and (not isinstance(language, str) or not re.fullmatch(r"[a-z]{2,3}", language)):
         raise ValueError("Synthetic ui.language must be a primary language subtag such as en or ru")
+    weather = system.get("weather.now")
+    if weather is not None and (not isinstance(weather, dict) or set(weather) != {"place", "temp", "code", "updated"}
+                                or not string_ok(weather["place"], 64) or not string_ok(weather["updated"], 8)
+                                or type(weather["temp"]) not in (int, float) or not -100 <= weather["temp"] <= 100
+                                or type(weather["code"]) is not int or not 0 <= weather["code"] <= 99):
+        raise ValueError("Synthetic weather.now requires place, temp, code and updated")
     cfg = dict(api=api, permissions=grants, state=state, system=system, source=source.decode(), event=event)
     frame = json.loads(run_lua([str(Path(__file__).with_name("runner.lua"))], ("return " + literal(cfg)).encode()))
     validate_tree(frame["ui"], api)
