@@ -172,9 +172,11 @@ def execute(manifest, source, system, previous=None, event=None):
     if charging is not None and type(charging) is not bool:
         raise ValueError("Synthetic charging status must be boolean")
     clock = system.get("device.time")
-    if clock is not None and (not isinstance(clock, dict) or set(clock) != {"date", "time12", "time24"}
-                              or not all(string_ok(item, 32) for item in clock.values())):
-        raise ValueError("Synthetic time requires date, time12 and time24 strings")
+    if clock is not None and (not isinstance(clock, dict) or set(clock) - {"utcOffset"} != {"date", "time12", "time24"}
+                              or not all(string_ok(clock[key], 32) for key in ("date", "time12", "time24"))
+                              or "utcOffset" in clock and (type(clock["utcOffset"]) is not int
+                                                           or not -1080 <= clock["utcOffset"] <= 1080)):
+        raise ValueError("Synthetic time requires date, time12 and time24 strings and an optional utcOffset in minutes")
     device = system.get("device.info")
     if device is not None and (not isinstance(device, dict) or set(device) != {"model", "android", "sdk", "uptime"}
                                or not string_ok(device["model"], 64) or not string_ok(device["android"], 16)
