@@ -53,6 +53,8 @@ render function that calls timer.every needs a guard.
 | textInput (v2) | id, value up to 128 UTF-8 bytes, no control characters |
 | list (v2) | children, at most 12 |
 | icon (v2) | glyph from CLOCK, BATTERY, REFRESH, INFO |
+| mediaArt (v2, system.media) | none; Core draws the album art, the module never gets the image |
+| mediaBars (v2, system.media) | none; Core draws a spectrum when the user enabled the visualizer |
 
 Limits are six levels, 48 nodes, 256 UTF-16 units per text, 4096 units overall and
 unique ID tokens. scrollableColumn is root-only. The SDK rejects undeclared node

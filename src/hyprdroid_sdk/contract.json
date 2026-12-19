@@ -33,7 +33,9 @@
     "switch",
     "textInput",
     "list",
-    "icon"
+    "icon",
+    "mediaArt",
+    "mediaBars"
   ],
   "icons": [
     "CLOCK",
