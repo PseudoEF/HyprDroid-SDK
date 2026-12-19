@@ -16,7 +16,8 @@ STATE_KEY = re.compile(r"[a-zA-Z][a-zA-Z0-9_.-]{0,31}")
 CONTAINERS = {"column", "row", "card", "scrollableColumn", "list"}
 TEXT_FIELDS = {"text": "value", "button": "text", "textInput": "value"}
 FIELDS = {"switch": {"id", "value"}, "button": {"id", "text"}, "textInput": {"id", "value"},
-          "text": {"value"}, "spacer": {"size"}, "progress": {"value"}, "icon": {"glyph"}, "divider": set()}
+          "text": {"value"}, "spacer": {"size"}, "progress": {"value"}, "icon": {"glyph"}, "divider": set(),
+          "mediaArt": set(), "mediaBars": set()}
 
 
 def environment():
@@ -200,6 +201,10 @@ def execute(manifest, source, system, previous=None, event=None):
     cfg = dict(api=api, permissions=grants, state=state, system=system, source=source.decode(), event=event)
     frame = json.loads(run_lua([str(Path(__file__).with_name("runner.lua"))], ("return " + literal(cfg)).encode()))
     validate_tree(frame["ui"], api)
+    def uses_media(node):
+        return node.get("type") in ("mediaArt", "mediaBars") or any(map(uses_media, node.get("children", [])))
+    if uses_media(frame["ui"]) and "system.media" not in grants:
+        raise ValueError("mediaArt and mediaBars need system.media")
     result = frame["state"]
     if api == 1:
         if not string_ok(result, 512) or len(result.encode()) > 512:
